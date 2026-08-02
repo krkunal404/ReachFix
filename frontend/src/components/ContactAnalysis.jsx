@@ -1,5 +1,8 @@
+import { useState } from "react";
 import { FileSpreadsheet, Users, ShieldAlert, Copy } from "lucide-react";
 import StepCard from "./StepCard";
+
+const PREVIEW_ROWS = 10;
 
 const METRICS = [
   { key: "total", label: "Total Contacts", icon: FileSpreadsheet, iconBg: "bg-brand-50", iconColor: "text-brand-600" },
@@ -15,6 +18,9 @@ const STATUS_STYLES = {
 };
 
 export default function ContactAnalysis({ summary, contacts, totalCount }) {
+  const [showAll, setShowAll] = useState(false);
+  const visibleContacts = showAll ? contacts : contacts.slice(0, PREVIEW_ROWS);
+
   return (
     <StepCard step={2} title="Contact Analysis">
       <div className="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
@@ -44,7 +50,7 @@ export default function ContactAnalysis({ summary, contacts, totalCount }) {
             </tr>
           </thead>
           <tbody>
-            {contacts.map((c, i) => (
+            {visibleContacts.map((c, i) => (
               <tr key={i} className="border-b border-gray-100 last:border-0">
                 <td className="px-4 py-2.5 font-medium text-gray-900">{c.name}</td>
                 <td className="px-4 py-2.5 text-gray-600">{c.phone}</td>
@@ -64,11 +70,16 @@ export default function ContactAnalysis({ summary, contacts, totalCount }) {
 
       <div className="mt-3 flex items-center justify-between">
         <span className="text-xs text-gray-500">
-          Showing {contacts.length} of {totalCount} contacts
+          Showing {visibleContacts.length} of {totalCount} contacts
         </span>
-        <button className="rounded-lg border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50">
-          View All
-        </button>
+        {contacts.length > PREVIEW_ROWS && (
+          <button
+            onClick={() => setShowAll((v) => !v)}
+            className="rounded-lg border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50"
+          >
+            {showAll ? "Show Less" : "View All"}
+          </button>
+        )}
       </div>
     </StepCard>
   );

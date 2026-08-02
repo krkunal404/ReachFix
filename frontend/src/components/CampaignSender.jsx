@@ -1,7 +1,9 @@
-import { Play, Cloud, ShieldCheck } from "lucide-react";
+import { Play, Cloud, ShieldCheck, Loader2 } from "lucide-react";
 import StepCard from "./StepCard";
 
-export default function CampaignSender({ summary, onStart }) {
+export default function CampaignSender({ summary, onStart, starting, error }) {
+  const canStart = summary.valid > 0 && !starting;
+
   return (
     <StepCard step={5} title="Send Campaign">
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_1fr_auto]">
@@ -23,7 +25,7 @@ export default function CampaignSender({ summary, onStart }) {
             </div>
             <div className="flex items-center justify-between">
               <dt className="text-gray-500">Ready to Send</dt>
-              <dd className="font-medium text-brand-600">{summary.readyToSend}</dd>
+              <dd className="font-medium text-brand-600">{summary.valid}</dd>
             </div>
             <div className="flex items-center justify-between">
               <dt className="text-gray-500">Invalid</dt>
@@ -39,15 +41,26 @@ export default function CampaignSender({ summary, onStart }) {
         <div className="flex flex-col justify-center gap-3">
           <button
             onClick={onStart}
-            className="flex items-center justify-center gap-2 rounded-xl bg-brand-600 px-6 py-3 text-sm font-semibold text-white shadow-sm hover:bg-brand-700"
+            disabled={!canStart}
+            className="flex items-center justify-center gap-2 rounded-xl bg-brand-600 px-6 py-3 text-sm font-semibold text-white shadow-sm hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-40"
           >
-            <Play size={16} fill="currentColor" />
-            Start Campaign
+            {starting ? (
+              <>
+                <Loader2 size={16} className="animate-spin" />
+                Starting...
+              </>
+            ) : (
+              <>
+                <Play size={16} fill="currentColor" />
+                Start Campaign
+              </>
+            )}
           </button>
           <div className="flex items-center gap-1.5 rounded-lg bg-brand-50 px-3 py-2 text-xs text-brand-700">
             <ShieldCheck size={14} />
             Only valid, non-duplicate contacts will be sent.
           </div>
+          {error && <p className="text-xs text-red-600">{error}</p>}
         </div>
       </div>
     </StepCard>

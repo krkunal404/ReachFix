@@ -1,8 +1,8 @@
 import { useRef } from "react";
-import { FileText, CheckCircle2, Download } from "lucide-react";
+import { FileText, CheckCircle2, Download, Loader2, AlertCircle } from "lucide-react";
 import StepCard from "./StepCard";
 
-export default function FileUpload({ file, onFileSelect }) {
+export default function FileUpload({ file, onFileSelect, uploading, error, summary }) {
   const inputRef = useRef(null);
 
   const handleFiles = (fileList) => {
@@ -25,7 +25,7 @@ export default function FileUpload({ file, onFileSelect }) {
               e.preventDefault();
               handleFiles(e.dataTransfer.files);
             }}
-            className="flex items-center justify-between rounded-xl border border-dashed border-gray-300 bg-gray-50 px-5 py-4"
+            className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-dashed border-gray-300 bg-gray-50 px-5 py-4"
           >
             <div className="flex items-center gap-3">
               <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-white text-brand-600 ring-1 ring-gray-200">
@@ -33,23 +33,38 @@ export default function FileUpload({ file, onFileSelect }) {
               </div>
               <div className="text-left">
                 <div className="text-sm font-medium text-gray-900">
-                  {file ? file.name : "contacts.csv"}
+                  {file ? file.name : "No file selected"}
                 </div>
                 <div className="text-xs text-gray-500">
-                  {file ? `${(file.size / 1024).toFixed(2)} KB` : "2.45 KB"}
+                  {file ? `${(file.size / 1024).toFixed(2)} KB` : "Upload a .csv file to begin"}
                 </div>
               </div>
-              <span className="ml-2 flex items-center gap-1 text-xs font-medium text-brand-600">
-                <CheckCircle2 size={14} />
-                Upload Successful
-              </span>
+
+              {uploading && (
+                <span className="ml-2 flex items-center gap-1 text-xs font-medium text-gray-500">
+                  <Loader2 size={14} className="animate-spin" />
+                  Uploading...
+                </span>
+              )}
+              {!uploading && error && (
+                <span className="ml-2 flex items-center gap-1 text-xs font-medium text-red-600">
+                  <AlertCircle size={14} />
+                  {error}
+                </span>
+              )}
+              {!uploading && !error && summary && (
+                <span className="ml-2 flex items-center gap-1 text-xs font-medium text-brand-600">
+                  <CheckCircle2 size={14} />
+                  {summary.total} contacts detected &middot; Upload Successful
+                </span>
+              )}
             </div>
 
             <button
               onClick={() => inputRef.current?.click()}
               className="rounded-lg border border-gray-300 px-3.5 py-1.5 text-sm font-medium text-gray-700 hover:bg-white"
             >
-              Replace File
+              {file ? "Replace File" : "Choose File"}
             </button>
             <input
               ref={inputRef}
@@ -60,10 +75,14 @@ export default function FileUpload({ file, onFileSelect }) {
             />
           </div>
 
-          <button className="mt-3 flex items-center gap-1.5 text-sm font-medium text-brand-600 hover:underline">
+          <a
+            href="/sample_contacts.csv"
+            download
+            className="mt-3 flex w-fit items-center gap-1.5 text-sm font-medium text-brand-600 hover:underline"
+          >
             <Download size={14} />
             Need a sample file? Download Sample CSV
-          </button>
+          </a>
         </div>
 
         <div className="rounded-xl bg-gray-50 p-4 text-left">

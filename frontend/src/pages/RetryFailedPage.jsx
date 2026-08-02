@@ -1,6 +1,7 @@
-import { useState } from "react";
-import { RotateCcw, CheckCircle2 } from "lucide-react";
-import { results as initialResults } from "../data/mockData";
+import { useEffect, useState } from "react";
+import { useOutletContext } from "react-router-dom";
+import { RotateCcw, Loader2 } from "lucide-react";
+import { getCampaignStatus, retryCampaign } from "../services/api";
 
 const STATUS_STYLES = {
   Sent: "bg-brand-50 text-brand-700",
@@ -8,19 +9,46 @@ const STATUS_STYLES = {
 };
 
 export default function RetryFailedPage() {
-  const [rows, setRows] = useState(initialResults.filter((r) => r.status === "Failed"));
+  const { campaignId } = useOutletContext();
+  const [results, setResults] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [retrying, setRetrying] = useState(false);
+  const [error, setError] = useState(null);
 
-  const retryOne = (phone) => {
-    setRows((prev) =>
-      prev.map((r) => (r.phone === phone ? { ...r, status: "Sent", reason: "-" } : r))
+  useEffect(() => {
+    if (!campaignId) {
+      setLoading(false);
+      return;
+    }
+    getCampaignStatus(campaignId)
+      .then((data) => setResults(data.results.filter((r) => r.status === "Failed")))
+      .catch((err) => setError(err.message))
+      .finally(() => setLoading(false));
+  }, [campaignId]);
+
+  const retryAll = async () => {
+    setRetrying(true);
+    setError(null);
+    try {
+      const data = await retryCampaign(campaignId);
+      setResults(data.results.filter((r) => r.status === "Failed"));
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setRetrying(false);
+    }
+  };
+
+  if (!campaignId) {
+    return (
+      <section className="rounded-2xl border border-gray-200 bg-white p-6 text-left">
+        <h2 className="text-base font-semibold text-gray-900">No campaign yet</h2>
+        <p className="mt-1 text-sm text-gray-500">
+          Start a campaign from Preview &amp; Send before retrying failures.
+        </p>
+      </section>
     );
-  };
-
-  const retryAll = () => {
-    setRows((prev) => prev.map((r) => ({ ...r, status: "Sent", reason: "-" })));
-  };
-
-  const failedCount = rows.filter((r) => r.status === "Failed").length;
+  }
 
   return (
     <section className="rounded-2xl border border-gray-200 bg-white p-6">
@@ -28,15 +56,19 @@ export default function RetryFailedPage() {
         <h2 className="text-base font-semibold text-gray-900">Retry Failed</h2>
         <button
           onClick={retryAll}
-          disabled={failedCount === 0}
+          disabled={retrying || loading || results.length === 0}
           className="flex items-center gap-2 rounded-xl bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-40"
         >
-          <RotateCcw size={14} />
-          Retry All ({failedCount})
+          {retrying ? <Loader2 size={14} className="animate-spin" /> : <RotateCcw size={14} />}
+          Retry All ({results.length})
         </button>
       </div>
 
-      {rows.length === 0 ? (
+      {error && <p className="mb-3 text-xs text-red-600">{error}</p>}
+
+      {loading ? (
+        <p className="text-sm text-gray-500">Loading...</p>
+      ) : results.length === 0 ? (
         <p className="text-sm text-gray-500">No failed contacts to retry.</p>
       ) : (
         <div className="overflow-x-auto rounded-xl border border-gray-200">
@@ -48,11 +80,10 @@ export default function RetryFailedPage() {
                 <th className="px-4 py-2.5 font-medium">Event</th>
                 <th className="px-4 py-2.5 font-medium">Status</th>
                 <th className="px-4 py-2.5 font-medium">Reason</th>
-                <th className="px-4 py-2.5 font-medium text-right">Action</th>
               </tr>
             </thead>
             <tbody>
-              {rows.map((r, i) => (
+              {results.map((r, i) => (
                 <tr key={i} className="border-b border-gray-100 last:border-0">
                   <td className="px-4 py-2.5 font-medium text-gray-900">{r.name}</td>
                   <td className="px-4 py-2.5 text-gray-600">{r.phone}</td>
@@ -63,22 +94,6 @@ export default function RetryFailedPage() {
                     </span>
                   </td>
                   <td className="px-4 py-2.5 text-gray-500">{r.reason}</td>
-                  <td className="px-4 py-2.5 text-right">
-                    {r.status === "Failed" ? (
-                      <button
-                        onClick={() => retryOne(r.phone)}
-                        className="inline-flex items-center gap-1 rounded-lg border border-gray-300 px-2.5 py-1 text-xs font-medium text-gray-700 hover:bg-gray-50"
-                      >
-                        <RotateCcw size={12} />
-                        Retry
-                      </button>
-                    ) : (
-                      <span className="inline-flex items-center gap-1 text-xs font-medium text-brand-600">
-                        <CheckCircle2 size={12} />
-                        Sent
-                      </span>
-                    )}
-                  </td>
                 </tr>
               ))}
             </tbody>

@@ -11,11 +11,30 @@ import FailureReportPage from "./pages/FailureReportPage";
 
 export default function App() {
   const [file, setFile] = useState(null);
+  const [contacts, setContacts] = useState([]);
+  const [contactSummary, setContactSummary] = useState({
+    total: 0,
+    valid: 0,
+    invalid: 0,
+    duplicates: 0,
+  });
   const [message, setMessage] = useState(
     "Hi {{name}},\n\nReminder: {{event}} starts tomorrow in {{city}}.\n\nSee you there!\n- ReachFix Team"
   );
+  const [campaignId, setCampaignId] = useState(null);
 
-  const sharedState = { file, setFile, message, setMessage };
+  const sharedState = {
+    file,
+    setFile,
+    contacts,
+    setContacts,
+    contactSummary,
+    setContactSummary,
+    message,
+    setMessage,
+    campaignId,
+    setCampaignId,
+  };
 
   return (
     <BrowserRouter>

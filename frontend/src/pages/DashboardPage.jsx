@@ -1,4 +1,5 @@
-import { Link } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, useOutletContext } from "react-router-dom";
 import {
   Upload,
   PenSquare,
@@ -9,7 +10,7 @@ import {
   CheckCircle2,
   TrendingUp,
 } from "lucide-react";
-import { contactSummary, resultSummary } from "../data/mockData";
+import { getCampaignStatus } from "../services/api";
 
 const QUICK_LINKS = [
   {
@@ -38,14 +39,27 @@ const QUICK_LINKS = [
   },
 ];
 
-const GLANCE = [
-  { label: "Total Contacts", value: contactSummary.total, icon: FileSpreadsheet },
-  { label: "Ready to Send", value: contactSummary.valid, icon: CheckCircle2 },
-  { label: "Messages Sent", value: resultSummary.sent, icon: Send },
-  { label: "Success Rate", value: `${resultSummary.successRate}%`, icon: TrendingUp },
-];
-
 export default function DashboardPage() {
+  const { contactSummary, campaignId } = useOutletContext();
+  const [campaign, setCampaign] = useState(null);
+
+  useEffect(() => {
+    if (!campaignId) return;
+    getCampaignStatus(campaignId).then(setCampaign).catch(() => {});
+  }, [campaignId]);
+
+  const successRate =
+    campaign && campaign.processed > 0
+      ? `${((campaign.sent / campaign.processed) * 100).toFixed(1)}%`
+      : "-";
+
+  const glance = [
+    { label: "Total Contacts", value: contactSummary.total, icon: FileSpreadsheet },
+    { label: "Ready to Send", value: contactSummary.valid, icon: CheckCircle2 },
+    { label: "Messages Sent", value: campaign ? campaign.sent : "-", icon: Send },
+    { label: "Success Rate", value: successRate, icon: TrendingUp },
+  ];
+
   return (
     <div className="space-y-6">
       <section className="rounded-2xl border border-gray-200 bg-white p-6 text-left">
@@ -55,7 +69,7 @@ export default function DashboardPage() {
         </p>
 
         <div className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
-          {GLANCE.map(({ label, value, icon: Icon }) => (
+          {glance.map(({ label, value, icon: Icon }) => (
             <div key={label} className="rounded-xl border border-gray-200 p-4">
               <div className="mb-3 flex items-center gap-2">
                 <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-50 text-brand-600">

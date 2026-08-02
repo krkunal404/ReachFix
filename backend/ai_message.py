@@ -11,7 +11,7 @@ SYSTEM_PROMPT = (
     "- Keep it under 400 characters, no markdown, no emoji overuse (at most one).\n"
     "- Match the requested tone exactly.\n"
     "- Sign off briefly (e.g. '- ReachFix Team').\n"
-    "- Output ONLY the message text, nothing else."
+    "- Output ONLY the message text, nothing else. Do not wrap it in quotes."
 )
 
 
@@ -47,4 +47,8 @@ def generate_message(context: str, tone: str) -> str:
     message = completion.choices[0].message.content
     if not message:
         raise AIMessageError("Groq returned an empty message.")
-    return message.strip()
+
+    message = message.strip()
+    if len(message) >= 2 and message[0] == message[-1] and message[0] in "\"'":
+        message = message[1:-1].strip()
+    return message
