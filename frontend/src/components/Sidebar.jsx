@@ -1,3 +1,4 @@
+import { NavLink } from "react-router-dom";
 import {
   LayoutDashboard,
   Upload,
@@ -12,16 +13,16 @@ import {
 } from "lucide-react";
 
 const NAV_ITEMS = [
-  { label: "Dashboard", icon: LayoutDashboard },
-  { label: "Upload Contacts", icon: Upload },
-  { label: "Compose Message", icon: PenSquare },
-  { label: "Preview & Send", icon: Send },
-  { label: "Results", icon: BarChart2 },
-  { label: "Retry Failed", icon: RotateCcw },
-  { label: "Failure Report", icon: FileWarning },
+  { label: "Dashboard", icon: LayoutDashboard, to: "/" },
+  { label: "Upload Contacts", icon: Upload, to: "/upload-contacts" },
+  { label: "Compose Message", icon: PenSquare, to: "/compose-message" },
+  { label: "Preview & Send", icon: Send, to: "/preview-send" },
+  { label: "Results", icon: BarChart2, to: "/results" },
+  { label: "Retry Failed", icon: RotateCcw, to: "/retry-failed" },
+  { label: "Failure Report", icon: FileWarning, to: "/failure-report" },
 ];
 
-export default function Sidebar({ active = "Dashboard", onNavigate, open, onClose }) {
+export default function Sidebar({ open, onClose }) {
   return (
     <>
       {open && (
@@ -47,26 +48,28 @@ export default function Sidebar({ active = "Dashboard", onNavigate, open, onClos
           </button>
 
           <nav className="flex flex-col gap-1">
-            {NAV_ITEMS.map(({ label, icon: Icon }) => {
-              const isActive = label === active;
-              return (
-                <button
-                  key={label}
-                  onClick={() => {
-                    onNavigate?.(label);
-                    onClose?.();
-                  }}
-                  className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm font-medium transition-colors ${
+            {NAV_ITEMS.map(({ label, icon: Icon, to }) => (
+              <NavLink
+                key={label}
+                to={to}
+                end={to === "/"}
+                onClick={onClose}
+                className={({ isActive }) =>
+                  `flex items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm font-medium transition-colors ${
                     isActive
                       ? "bg-brand-50 text-brand-700"
                       : "text-gray-600 hover:bg-gray-50"
-                  }`}
-                >
-                  <Icon size={18} className={isActive ? "text-brand-600" : "text-gray-400"} />
-                  {label}
-                </button>
-              );
-            })}
+                  }`
+                }
+              >
+                {({ isActive }) => (
+                  <>
+                    <Icon size={18} className={isActive ? "text-brand-600" : "text-gray-400"} />
+                    {label}
+                  </>
+                )}
+              </NavLink>
+            ))}
           </nav>
         </div>
 
