@@ -1,7 +1,7 @@
 import axios from "axios";
 
 const api = axios.create({
-  baseURL: "http://localhost:8000/api",
+  baseURL: "http://127.0.0.1:8000/api",
 });
 
 function errorMessage(error, fallback) {
@@ -65,7 +65,7 @@ export async function retryCampaign(campaignId) {
 }
 
 export function failureReportUrl(campaignId) {
-  return `http://localhost:8000/api/campaign/${campaignId}/failures.csv`;
+  return `http://127.0.0.1:8000/api/campaign/${campaignId}/failures.csv`;
 }
 
 export default api;
