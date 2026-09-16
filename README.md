@@ -6,6 +6,8 @@ ReachFix validates and de-duplicates contacts from a CSV, helps you write a mess
 
 > **Note:** Actually sending messages requires a WhatsApp Business Platform (Meta Cloud API) access token and phone number ID. Without them, the app runs fully (upload, AI drafting, previewing) but every send will fail with `whatsapp_not_configured`. See [Environment variables](#environment-variables).
 
+![ReachFix landing page](docs/screenshots/landing.png)
+
 ---
 
 ## Features
@@ -22,6 +24,14 @@ ReachFix validates and de-duplicates contacts from a CSV, helps you write a mess
 ### Dashboard
 
 The dashboard gives a snapshot of the current campaign — total contacts, contacts ready to send, messages sent, and success rate — plus quick links into each step of the workflow (Upload Contacts, Compose Message, Preview & Send, Results).
+
+![ReachFix dashboard](docs/screenshots/dashboard.png)
+
+### Getting started, in the app
+
+Clicking **Start** on the landing page opens a setup prompt reminding you to add your WhatsApp Business API key (and optionally a Groq key for AI drafting) to `backend/.env` before continuing to the dashboard.
+
+![Setup prompt before continuing to the dashboard](docs/screenshots/env-setup-modal.png)
 
 ## Personalization variables
 
