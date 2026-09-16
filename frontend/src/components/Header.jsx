@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { MessageCircle, HelpCircle, Menu, Cloud } from "lucide-react";
 
 export default function Header({ onMenuClick }) {
@@ -11,15 +12,17 @@ export default function Header({ onMenuClick }) {
         >
           <Menu size={20} />
         </button>
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-600 text-white">
-          <MessageCircle size={20} />
-        </div>
-        <div className="text-left">
-          <div className="text-lg font-semibold leading-tight text-gray-900">ReachFix</div>
-          <div className="hidden text-xs text-gray-500 leading-tight sm:block">
-            Smart WhatsApp Outreach Cleaner
+        <Link to="/" className="flex items-center gap-2 sm:gap-3">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-600 text-white">
+            <MessageCircle size={20} />
           </div>
-        </div>
+          <div className="text-left">
+            <div className="text-lg font-semibold leading-tight text-gray-900">ReachFix</div>
+            <div className="hidden text-xs text-gray-500 leading-tight sm:block">
+              Smart WhatsApp Outreach Cleaner
+            </div>
+          </div>
+        </Link>
       </div>
 
       <div className="hidden items-center gap-2 rounded-xl border border-gray-200 px-4 py-2 text-sm text-gray-600 md:flex">

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Layout from "./components/Layout";
+import HomePage from "./pages/HomePage";
 import DashboardPage from "./pages/DashboardPage";
 import UploadContactsPage from "./pages/UploadContactsPage";
 import ComposeMessagePage from "./pages/ComposeMessagePage";
@@ -39,8 +40,9 @@ export default function App() {
   return (
     <BrowserRouter>
       <Routes>
+        <Route path="/" element={<HomePage />} />
         <Route element={<Layout sharedState={sharedState} />}>
-          <Route index element={<DashboardPage />} />
+          <Route path="dashboard" element={<DashboardPage />} />
           <Route path="upload-contacts" element={<UploadContactsPage />} />
           <Route path="compose-message" element={<ComposeMessagePage />} />
           <Route path="preview-send" element={<PreviewSendPage />} />

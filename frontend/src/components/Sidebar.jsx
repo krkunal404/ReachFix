@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 
 const NAV_ITEMS = [
-  { label: "Dashboard", icon: LayoutDashboard, to: "/" },
+  { label: "Dashboard", icon: LayoutDashboard, to: "/dashboard" },
   { label: "Upload Contacts", icon: Upload, to: "/upload-contacts" },
   { label: "Compose Message", icon: PenSquare, to: "/compose-message" },
   { label: "Preview & Send", icon: Send, to: "/preview-send" },
@@ -52,7 +52,7 @@ export default function Sidebar({ open, onClose }) {
               <NavLink
                 key={label}
                 to={to}
-                end={to === "/"}
+                end
                 onClick={onClose}
                 className={({ isActive }) =>
                   `flex items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm font-medium transition-colors ${
